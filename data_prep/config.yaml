@@ -1,0 +1,257 @@
+min_segment_duration: 2.0
+max_segment_duration: 20.0
+split_segments: true # If false, will trim long segments.
+force_keep_dialects: true
+use_dialect_manifest: true
+
+manifest_path: /lustre/fswork/projects/rech/slp/uxx18ce/arabic_ssl/manifests
+manifest_with_dialect_tag_path: /lustre/fswork/projects/rech/slp/uxx18ce/arabic_ssl/manifests/dialect_tag/sharded_outputs
+dsdir: /lustre/fsmisc/dataset
+scratch: /lustre/fsn1/projects/rech/slp/uxx18ce
+common_scratch: /lustre/fsn1/projects/rech/slp/commun
+
+datasets:
+    adi5:
+        skip: true
+        function: !name:data_prep.datasets.adi5.prepare_adi5
+        params:
+            dataset_path: !ref <scratch>/ADI5
+            manifest_path: !ref <manifest_path>
+
+    adi17: # Can take a few hours.
+        skip: true
+        function: !name:data_prep.datasets.adi17.prepare_adi17
+        params:
+            dataset_path: !ref <dsdir>/ADI17
+            manifest_path: !ref <manifest_path>
+            num_workers: 4
+
+    arab_celeb:
+        skip: true
+        function: !name:data_prep.datasets.arab_celeb.prepare_arab_celeb
+        params:
+            dataset_path: !ref <scratch>/ArabCeleb
+            manifest_path: !ref <manifest_path>
+
+    arabic_speech_commands:
+        skip: true
+        function: !name:data_prep.datasets.arabic_speech_commands.prepare_arabic_speech_commands
+        params:
+            dataset_path: !ref <scratch>/arabic-speech-commands-dataset
+            manifest_path: !ref <manifest_path>
+
+    arabic_speech_corpus:
+        skip: true
+        function: !name:data_prep.datasets.arabic_speech_corpus.prepare_arabic_speech_corpus
+        params:
+            dataset_path: !ref <scratch>/arabic-speech-corpus
+            manifest_path: !ref <manifest_path>
+
+    arabic_ssl:
+        skip: true
+        function: !name:data_prep.datasets.arabic_ssl.prepare_arabic_ssl
+        params:
+            dataset_path: !ref <scratch>/sharded_Arabic_SSL_Dataset
+            manifest_path: !ref <manifest_path>
+
+    clartts: # Requires extraction from HuggingFace
+        skip: true
+        function: !name:data_prep.datasets.clartts.prepare_clartts
+        params:
+            dataset_path: !ref <scratch>/ClArTTS
+            manifest_path: !ref <manifest_path>
+            train_wavs_dir: wav_train_16khz
+            test_wavs_dir: wav_test_16khz
+
+    common_voice_ar: # Requires manual re-sampling to 16 kHz. Helper function are available in data_prep.datasets.parsing
+        skip: true
+        function: !name:data_prep.datasets.common_voice.prepare_common_voice
+        params:
+            root_common_voice_path: !ref <dsdir>/CommonVoice/cv-corpus-16.1-2023-12-06/
+            manifest_path: !ref <manifest_path>
+            language: fr
+            max_hours_duration: null
+            include_other_tsv: true
+            add_transcripts: false
+            stratified_sampling: false
+            automatic_gender_id: false
+
+    common_voice_fr: # Requires manual re-sampling to 16 kHz. Helper functions are available in data_prep.datasets.parsing
+        skip: true
+        function: !name:data_prep.datasets.common_voice.prepare_common_voice
+        params:
+            root_common_voice_path: !ref <dsdir>/CommonVoice/cv-corpus-16.1-2023-12-06/
+            manifest_path: !ref <manifest_path>
+            language: fr
+            max_hours_duration: 500
+            include_other_tsv: true
+            add_transcripts: false
+            stratified_sampling: true
+            automatic_gender_id: true
+            gender_id_batch_size: 96
+
+    common_voice_en: # Requires manual re-sampling to 16 kHz. Helper functions are available in data_prep.datasets.parsing
+        skip: true
+        function: !name:data_prep.datasets.common_voice.prepare_common_voice
+        params:
+            root_common_voice_path: !ref <dsdir>/CommonVoice/cv-corpus-16.1-2023-12-06/
+            manifest_path: !ref <manifest_path>
+            language: en
+            max_hours_duration: 500
+            include_other_tsv: true
+            add_transcripts: false
+            stratified_sampling: true
+            automatic_gender_id: false
+
+    common_voice_it: # Requires manual re-sampling to 16 kHz. Helper function are available in data_prep.datasets.parsing
+        skip: true
+        function: !name:data_prep.datasets.common_voice.prepare_common_voice
+        params:
+            root_common_voice_path: !ref <dsdir>/CommonVoice/cv-corpus-16.1-2023-12-06/
+            manifest_path: !ref <manifest_path>
+            language: it
+            max_hours_duration: null
+            include_other_tsv: true
+            add_transcripts: false
+            stratified_sampling: false
+            automatic_gender_id: false
+
+    common_voice_sp: # Requires manual re-sampling to 16 kHz. Helper function are available in data_prep.datasets.parsing
+        skip: true
+        function: !name:data_prep.datasets.common_voice.prepare_common_voice
+        params:
+            root_common_voice_path: !ref <dsdir>/CommonVoice/cv-corpus-16.1-2023-12-06/
+            manifest_path: !ref <manifest_path>
+            language: it
+            max_hours_duration: null
+            include_other_tsv: false # We only need around 500 hours
+            add_transcripts: false
+            stratified_sampling: false
+            automatic_gender_id: false
+
+    common_voice_ml: # Requires manual re-sampling to 16 kHz. Helper function are available in data_prep.datasets.parsing
+        skip: true
+        function: !name:data_prep.datasets.common_voice.prepare_common_voice
+        params:
+            root_common_voice_path: !ref <dsdir>/CommonVoice/cv-corpus-19.0-2024-09-13/ # Using v19 for more hours
+            manifest_path: !ref <manifest_path>
+            language: it
+            max_hours_duration: null
+            include_other_tsv: true # Only 18 hours in total: 9 validated, 9 unvalidated
+            add_transcripts: false
+            stratified_sampling: false
+            automatic_gender_id: false
+
+    escwa:
+        skip: true
+        function: !name:data_prep.datasets.escwa.prepare_escwa
+        params:
+            dataset_path: !ref <scratch>/escwa_cs_cs_escwa
+            manifest_path: !ref <manifest_path>
+
+    masc:
+        skip: true
+        function: !name:data_prep.datasets.masc.prepare_masc
+        params:
+            dataset_path: !ref <scratch>/masc
+            manifest_path: !ref <manifest_path>
+            add_transcripts: true
+            exclude_linto_overlap: true # Should be set to true if using LinTo
+
+    media_speech_ar:
+        skip: true
+        function: !name:data_prep.datasets.media_speech_ar.prepare_media_speech_ar
+        params:
+            dataset_path: !ref <scratch>/MediaSpeech_AR
+            manifest_path: !ref <manifest_path>
+            use_as: train
+
+    mgb2: # Warning: Subset of QASR. Use QASR instead.
+        skip: true
+        function: !name:data_prep.datasets.mgb2.prepare_mgb2
+        params:
+            dataset_path: !ref <scratch>/mgb-2
+            manifest_path: !ref <manifest_path>
+            parse_train: false # Should be false since we are using the QASR superset
+
+    mgb3:
+        skip: true
+        function: !name:data_prep.datasets.mgb3.prepare_mgb3
+        params:
+            dataset_path: !ref <scratch>/mgb3
+            manifest_path: !ref <manifest_path>
+
+    mgb5:
+        skip: true
+        function: !name:data_prep.datasets.mgb5.prepare_mgb5
+        params:
+            dataset_path: !ref <scratch>/mgb5
+            manifest_path: !ref <manifest_path>
+
+    mixat: # Warning: Redundant with the Mixat-TRI dataset. Usr Mixat-TRI instead.
+        skip: true
+        function: !name:data_prep.datasets.mixat.prepare_mixat
+        params:
+            dataset_path: !ref <scratch>/Mixat
+            manifest_path: !ref <manifest_path>
+            add_transcripts: false
+            do_resampling: false
+
+
+    mixat_tri: # Warning: Redundant with the Mixat dataset
+        skip: true
+        function: !name:data_prep.datasets.mixat_tri.prepare_mixat_tri
+        params:
+            output_dir: !ref <scratch>/Mixat_tri
+            manifest_path: !ref <manifest_path>
+            cache_dir: !ref <scratch>/Mixat_tri/dataset_cache
+            delete_cache: true
+
+    munazarat: # Requires GPU for fast processing
+        skip: true
+        function: !name:data_prep.datasets.munazarat.prepare_munazarat
+        params:
+            dataset_path: !ref <scratch>/Munazarat1.0
+            manifest_path: !ref <manifest_path>
+
+    qasr:
+        skip: true
+        function: !name:data_prep.datasets.qasr.prepare_qasr
+        params:
+            xml_directory: !ref <scratch>/QASR/mgb2.1/release/train_20210109/xml
+            wav_directory: !ref <scratch>/QASR/alt/arabic-speech-web/mgb2.1/wav
+            manifest_path: !ref <manifest_path>
+
+    sada:
+        skip: true
+        function: !name:data_prep.datasets.sada.prepare_sada
+        params:
+            dataset_path: !ref <scratch>/SADA
+            manifest_path: !ref <manifest_path>
+            add_transcripts: false
+
+    tunisian_msa:
+        skip: true
+        function: !name:data_prep.datasets.tunisian_msa.prepare_tunisian_msa
+        params:
+            dataset_path: !ref <scratch>/Tunisian_MSA
+            manifest_path: !ref <manifest_path>
+
+    tunswitch:
+        skip: true
+        function: !name:data_prep.datasets.tunswitch.prepare_tunswitch
+        params:
+            dataset_path: !ref <scratch>/TunSwitch
+            manifest_path: !ref <manifest_path>
+            add_transcripts: false
+            weak_labels_data_only: true #Should be set to true if using LinTo
+            include_weak_labels: true
+
+    linto:
+        skip: true
+        function: !name:data_prep.datasets.linto.prepare_hf_linto
+        params:
+            hf_dataset_path: !ref <scratch>/linto-dataset-audio-ar-tn/data
+            output_dir: !ref <scratch>/linto-dataset-audio-ar-tn/prepared
+            manifest_path: !ref <manifest_path>
+            add_transcripts: false
